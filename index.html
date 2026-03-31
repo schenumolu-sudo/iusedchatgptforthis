@@ -3,74 +3,80 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>OnlyFans</title>
+<title>OnlyFans — The One Perfect Fan</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
 <script src="https://js.stripe.com/v3/"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 
 <style>
-:root{
- --bg:#0f172a;
- --card:#020617cc;
- --text:#e2e8f0;
- --muted:#94a3b8;
- --accent:#3b82f6;
-}
-body.light{--bg:#f8fafc;--card:#ffffffcc;--text:#0f172a;--muted:#475569}
+:root{--bg:#020617;--text:#e2e8f0;--muted:#94a3b8;--card:#020617cc}
+body.light{--bg:#f8fafc;--text:#0f172a;--muted:#475569;--card:#ffffffcc}
 
 *{margin:0;padding:0;box-sizing:border-box;font-family:Inter,sans-serif}
-body{background:var(--bg);color:var(--text);transition:.4s}
+body{background:var(--bg);color:var(--text);overflow-x:hidden;transition:.4s}
 
-header{display:flex;justify-content:space-between;align-items:center;padding:16px 24px;backdrop-filter:blur(14px);background:#00000033;position:sticky;top:0;z-index:100}
-nav{display:flex;gap:10px;align-items:center}
-button,input{border:none;border-radius:10px;padding:8px 12px}
-.btn{background:linear-gradient(135deg,#3b82f6,#06b6d4);color:white;cursor:pointer}
+header{position:fixed;width:100%;display:flex;justify-content:space-between;align-items:center;padding:16px 24px;background:#00000055;backdrop-filter:blur(16px);z-index:1000}
+button{border:none;border-radius:10px;padding:8px 14px;cursor:pointer}
+.btn{background:linear-gradient(135deg,#3b82f6,#06b6d4);color:white}
 
-.hero{height:80vh;display:flex;align-items:center;justify-content:center;text-align:center;background:radial-gradient(circle,#1e293b,#020617)}
-.hero h2{font-size:clamp(2rem,5vw,3rem)}
+section{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px}
 
-.section{padding:60px 20px;max-width:1200px;margin:auto}
-.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px}
+.hero{background:radial-gradient(circle at center,#1e293b,#020617)}
+.hero h1{font-size:clamp(2.5rem,6vw,4rem);opacity:0;transform:translateY(40px);transition:1s}
+.hero p{color:var(--muted);margin-top:12px;opacity:0;transform:translateY(40px);transition:1.2s}
 
-.card{background:var(--card);backdrop-filter:blur(18px);border-radius:18px;padding:16px;transition:.35s}
-.card:hover{transform:translateY(-6px) scale(1.02)}
-.card img{width:100%;border-radius:12px}
-.price{color:#38bdf8;margin:8px 0;font-weight:600}
+.reveal{opacity:0;transform:translateY(60px);transition:1s ease}
+.reveal.active{opacity:1;transform:translateY(0)}
+
+.parallax{background-attachment:fixed;background-size:cover;background-position:center}
+
+.canvas-wrap{width:100%;height:60vh}
+
+.card{background:var(--card);backdrop-filter:blur(20px);border-radius:20px;padding:30px;max-width:420px}
+.price{font-size:1.6rem;margin:14px 0;color:#38bdf8}
 
 .cart{position:fixed;right:20px;bottom:20px;background:linear-gradient(135deg,#3b82f6,#06b6d4);padding:14px;border-radius:50px;cursor:pointer}
-.panel{position:fixed;top:0;right:-420px;width:380px;height:100%;background:var(--card);backdrop-filter:blur(20px);padding:20px;transition:.4s;overflow:auto}
+.panel{position:fixed;top:0;right:-420px;width:380px;height:100%;background:var(--card);backdrop-filter:blur(20px);padding:20px;transition:.4s}
 .panel.open{right:0}
 
-.modal{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center}
-.modal.open{display:flex}
-.modal-content{background:var(--card);padding:25px;border-radius:16px;width:90%;max-width:420px}
-
-.review{font-size:.9rem;color:var(--muted)}
-.wishlist{cursor:pointer;font-size:20px}
-
-footer{text-align:center;padding:40px;color:var(--muted)}
+footer{text-align:center;padding:60px;color:var(--muted)}
 </style>
 </head>
 <body>
 
 <header>
-<h1>AeroFlow</h1>
-<nav>
-<input id="search" placeholder="Search" oninput="renderProducts()">
+<h2>OnlyFans</h2>
+<div>
 <button class="btn" onclick="toggleTheme()">🌙</button>
-<button class="btn" onclick="openLogin()">Login</button>
-</nav>
+</div>
 </header>
 
+<!-- HERO -->
 <section class="hero">
-<div>
-<h2>Future Cooling Technology</h2>
-<p>AI‑powered fan recommendations with premium smart checkout.</p>
-</div>
+<h1 id="heroTitle">The One Perfect Fan</h1>
+<p id="heroSub">Designed with precision. Powered by innovation.</p>
 </section>
 
-<section class="section">
-<h3>Products</h3>
-<div class="products" id="productList"></div>
+<!-- PARALLAX STORY -->
+<section class="parallax" style="background-image:url('https://images.unsplash.com/photo-1524758631624-e2822e304c36');">
+<h2 class="reveal">Engineered Silence</h2>
+<p class="reveal">Minimal noise. Maximum airflow.</p>
+</section>
+
+<!-- 3D MODEL -->
+<section>
+<h2 class="reveal">Explore in 3D</h2>
+<div id="viewer" class="canvas-wrap reveal"></div>
+</section>
+
+<!-- PRODUCT -->
+<section>
+<div class="card reveal">
+<h3>OnlyFan Pro</h3>
+<div class="price">$199</div>
+<p style="color:var(--muted)">Smart airflow technology with ultra‑silent operation.</p>
+<button class="btn" onclick="addToCart()">Add to Cart</button>
+</div>
 </section>
 
 <div class="cart" onclick="toggleCart()">🛒 (<span id="cartCount">0</span>)</div>
@@ -82,111 +88,92 @@ footer{text-align:center;padding:40px;color:var(--muted)}
 <button class="btn" onclick="checkout()">Apple Pay / Google Pay</button>
 </div>
 
-<!-- LOGIN -->
-<div class="modal" id="loginModal">
-<div class="modal-content">
-<h3>Account Login</h3>
-<input id="username" placeholder="Username"><br><br>
-<button class="btn" onclick="login()">Login</button>
-</div>
-</div>
-
-<!-- ADMIN DASHBOARD -->
-<div class="modal" id="adminModal">
-<div class="modal-content">
-<h3>Admin Dashboard</h3>
-<input id="newName" placeholder="Product name"><br><br>
-<input id="newPrice" placeholder="Price"><br><br>
-<button class="btn" onclick="addProduct()">Add Product</button>
-</div>
-</div>
-
-<footer>© 2026 AeroFlow Smart Store</footer>
+<footer>© 2026 OnlyFans — Premium Cooling</footer>
 
 <script>
-const stripe=Stripe('pk_test_12345');
-
-let user=null;
-let wishlist=[];
+/* =========================
+   APP STATE
+========================= */
 let cart=[];
+const product={name:'OnlyFan Pro',price:199};
 
-let products=[
-{name:'AeroFlow Pro',price:199,img:'https://images.unsplash.com/photo-1581578731548-c64695cc6952',reviews:['Amazing airflow!']},
-{name:'Silent Breeze X',price:149,img:'https://images.unsplash.com/photo-1590080877777-2a77c67c53ad',reviews:['Very quiet ⭐⭐⭐⭐⭐']},
-{name:'SmartCool 360',price:229,img:'https://images.unsplash.com/photo-1582582429416-4c7f42c3b07a',reviews:['Worth every dollar']}
-];
-
-function aiRecommend(){
- if(cart.length===0) return products;
- return products.sort(()=>Math.random()-0.5);
-}
-
-function renderProducts(){
- const search=document.getElementById('search').value.toLowerCase();
- const list=document.getElementById('productList');
- list.innerHTML='';
-
- aiRecommend()
- .filter(p=>p.name.toLowerCase().includes(search))
- .forEach((p,i)=>{
-  const div=document.createElement('div');
-  div.className='card';
-  div.innerHTML=`
-   <img src="${p.img}" style="transform:perspective(800px) rotateY(${Math.random()*10-5}deg)">
-   <h4>${p.name}</h4>
-   <div class='price'>$${p.price}</div>
-   <div class='wishlist' onclick='toggleWishlist(${i})'>${wishlist.includes(i)?'❤️':'🤍'}</div>
-   <button class='btn' onclick='addToCart(${i})'>Add</button>
-   <div class='review'>⭐ Reviews:<br>${p.reviews.join('<br>')}</div>
-  `;
-  list.appendChild(div);
- });
-}
-
-function toggleWishlist(i){
- wishlist.includes(i)?wishlist=wishlist.filter(x=>x!==i):wishlist.push(i);
- renderProducts();
-}
-
-function addToCart(i){cart.push(products[i]);updateCart();}
+function addToCart(){cart.push(product);updateCart();}
 
 function updateCart(){
- let total=0;
- const box=document.getElementById('cartItems');
- box.innerHTML='';
- cart.forEach(p=>{
-   total+=p.price;
-   const d=document.createElement('div');
-   d.textContent=`${p.name} - $${p.price}`;
-   box.appendChild(d);
- });
+ let total=cart.length*product.price;
+ document.getElementById('cartItems').innerHTML=`${cart.length} × ${product.name}`;
  document.getElementById('total').textContent=total;
  document.getElementById('cartCount').textContent=cart.length;
 }
 
 function toggleCart(){document.getElementById('cartPanel').classList.toggle('open');}
 function toggleTheme(){document.body.classList.toggle('light');}
+function checkout(){alert('Connect Stripe Payment Request API for live Apple Pay / Google Pay');}
 
-function checkout(){
- alert('Demo Apple Pay / Google Pay checkout. Connect Stripe Payment Request API backend.');
+/* =========================
+   APPLE‑STYLE SCROLL REVEAL
+========================= */
+const observer=new IntersectionObserver(entries=>{
+ entries.forEach(entry=>{
+   if(entry.isIntersecting) entry.target.classList.add('active');
+ });
+},{threshold:0.2});
+
+document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
+
+window.addEventListener('load',()=>{
+ document.getElementById('heroTitle').style.opacity=1;
+ document.getElementById('heroTitle').style.transform='translateY(0)';
+ document.getElementById('heroSub').style.opacity=1;
+ document.getElementById('heroSub').style.transform='translateY(0)';
+});
+
+/* =========================
+   3D FAN MODEL (THREE.JS)
+========================= */
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(75,window.innerWidth/window.innerHeight,0.1,1000);
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+const container=document.getElementById('viewer');
+renderer.setSize(container.clientWidth,container.clientHeight);
+container.appendChild(renderer.domElement);
+
+// LIGHTS
+const light=new THREE.DirectionalLight(0xffffff,1);
+light.position.set(2,2,5);
+scene.add(light);
+scene.add(new THREE.AmbientLight(0xffffff,0.6));
+
+// FAN BASE
+const baseGeo=new THREE.CylinderGeometry(1,1,0.2,32);
+const mat=new THREE.MeshStandardMaterial({color:0x3b82f6,metalness:0.6,roughness:0.3});
+const base=new THREE.Mesh(baseGeo,mat);
+scene.add(base);
+
+// BLADES
+const bladeGeo=new THREE.BoxGeometry(0.2,3,0.05);
+const blades=[];
+for(let i=0;i<3;i++){
+ const blade=new THREE.Mesh(bladeGeo,mat);
+ blade.rotation.z=(i*Math.PI*2)/3;
+ scene.add(blade);
+ blades.push(blade);
 }
 
-function openLogin(){document.getElementById('loginModal').classList.add('open');}
+camera.position.z=5;
 
-function login(){
- user=document.getElementById('username').value;
- document.getElementById('loginModal').classList.remove('open');
- if(user==='admin') document.getElementById('adminModal').classList.add('open');
+function animate(){
+ requestAnimationFrame(animate);
+ blades.forEach(b=>b.rotation.z+=0.1);
+ renderer.render(scene,camera);
 }
+animate();
 
-function addProduct(){
- const name=document.getElementById('newName').value;
- const price=parseFloat(document.getElementById('newPrice').value);
- products.push({name,price,img:'https://images.unsplash.com/photo-1581578731548-c64695cc6952',reviews:[]});
- renderProducts();
-}
-
-renderProducts();
+window.addEventListener('resize',()=>{
+ renderer.setSize(container.clientWidth,container.clientHeight);
+ camera.aspect=container.clientWidth/container.clientHeight;
+ camera.updateProjectionMatrix();
+});
 </script>
 </body>
 </html>
