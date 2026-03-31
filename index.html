@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OnlyFans</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+<script src="https://js.stripe.com/v3/"></script>
+
+<style>
+:root{
+ --bg:#0f172a;
+ --card:#020617cc;
+ --text:#e2e8f0;
+ --muted:#94a3b8;
+ --accent:#3b82f6;
+}
+body.light{--bg:#f8fafc;--card:#ffffffcc;--text:#0f172a;--muted:#475569}
+
+*{margin:0;padding:0;box-sizing:border-box;font-family:Inter,sans-serif}
+body{background:var(--bg);color:var(--text);transition:.4s}
+
+header{display:flex;justify-content:space-between;align-items:center;padding:16px 24px;backdrop-filter:blur(14px);background:#00000033;position:sticky;top:0;z-index:100}
+nav{display:flex;gap:10px;align-items:center}
+button,input{border:none;border-radius:10px;padding:8px 12px}
+.btn{background:linear-gradient(135deg,#3b82f6,#06b6d4);color:white;cursor:pointer}
+
+.hero{height:80vh;display:flex;align-items:center;justify-content:center;text-align:center;background:radial-gradient(circle,#1e293b,#020617)}
+.hero h2{font-size:clamp(2rem,5vw,3rem)}
+
+.section{padding:60px 20px;max-width:1200px;margin:auto}
+.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px}
+
+.card{background:var(--card);backdrop-filter:blur(18px);border-radius:18px;padding:16px;transition:.35s}
+.card:hover{transform:translateY(-6px) scale(1.02)}
+.card img{width:100%;border-radius:12px}
+.price{color:#38bdf8;margin:8px 0;font-weight:600}
+
+.cart{position:fixed;right:20px;bottom:20px;background:linear-gradient(135deg,#3b82f6,#06b6d4);padding:14px;border-radius:50px;cursor:pointer}
+.panel{position:fixed;top:0;right:-420px;width:380px;height:100%;background:var(--card);backdrop-filter:blur(20px);padding:20px;transition:.4s;overflow:auto}
+.panel.open{right:0}
+
+.modal{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center}
+.modal.open{display:flex}
+.modal-content{background:var(--card);padding:25px;border-radius:16px;width:90%;max-width:420px}
+
+.review{font-size:.9rem;color:var(--muted)}
+.wishlist{cursor:pointer;font-size:20px}
+
+footer{text-align:center;padding:40px;color:var(--muted)}
+</style>
+</head>
+<body>
+
+<header>
+<h1>AeroFlow</h1>
+<nav>
+<input id="search" placeholder="Search" oninput="renderProducts()">
+<button class="btn" onclick="toggleTheme()">🌙</button>
+<button class="btn" onclick="openLogin()">Login</button>
+</nav>
+</header>
+
+<section class="hero">
+<div>
+<h2>Future Cooling Technology</h2>
+<p>AI‑powered fan recommendations with premium smart checkout.</p>
+</div>
+</section>
+
+<section class="section">
+<h3>Products</h3>
+<div class="products" id="productList"></div>
+</section>
+
+<div class="cart" onclick="toggleCart()">🛒 (<span id="cartCount">0</span>)</div>
+
+<div class="panel" id="cartPanel">
+<h3>Checkout</h3>
+<div id="cartItems"></div>
+<h4>Total: $<span id="total">0</span></h4>
+<button class="btn" onclick="checkout()">Apple Pay / Google Pay</button>
+</div>
+
+<!-- LOGIN -->
+<div class="modal" id="loginModal">
+<div class="modal-content">
+<h3>Account Login</h3>
+<input id="username" placeholder="Username"><br><br>
+<button class="btn" onclick="login()">Login</button>
+</div>
+</div>
+
+<!-- ADMIN DASHBOARD -->
+<div class="modal" id="adminModal">
+<div class="modal-content">
+<h3>Admin Dashboard</h3>
+<input id="newName" placeholder="Product name"><br><br>
+<input id="newPrice" placeholder="Price"><br><br>
+<button class="btn" onclick="addProduct()">Add Product</button>
+</div>
+</div>
+
+<footer>© 2026 AeroFlow Smart Store</footer>
+
+<script>
+const stripe=Stripe('pk_test_12345');
+
+let user=null;
+let wishlist=[];
+let cart=[];
+
+let products=[
+{name:'AeroFlow Pro',price:199,img:'https://images.unsplash.com/photo-1581578731548-c64695cc6952',reviews:['Amazing airflow!']},
+{name:'Silent Breeze X',price:149,img:'https://images.unsplash.com/photo-1590080877777-2a77c67c53ad',reviews:['Very quiet ⭐⭐⭐⭐⭐']},
+{name:'SmartCool 360',price:229,img:'https://images.unsplash.com/photo-1582582429416-4c7f42c3b07a',reviews:['Worth every dollar']}
+];
+
+function aiRecommend(){
+ if(cart.length===0) return products;
+ return products.sort(()=>Math.random()-0.5);
+}
+
+function renderProducts(){
+ const search=document.getElementById('search').value.toLowerCase();
+ const list=document.getElementById('productList');
+ list.innerHTML='';
+
+ aiRecommend()
+ .filter(p=>p.name.toLowerCase().includes(search))
+ .forEach((p,i)=>{
+  const div=document.createElement('div');
+  div.className='card';
+  div.innerHTML=`
+   <img src="${p.img}" style="transform:perspective(800px) rotateY(${Math.random()*10-5}deg)">
+   <h4>${p.name}</h4>
+   <div class='price'>$${p.price}</div>
+   <div class='wishlist' onclick='toggleWishlist(${i})'>${wishlist.includes(i)?'❤️':'🤍'}</div>
+   <button class='btn' onclick='addToCart(${i})'>Add</button>
+   <div class='review'>⭐ Reviews:<br>${p.reviews.join('<br>')}</div>
+  `;
+  list.appendChild(div);
+ });
+}
+
+function toggleWishlist(i){
+ wishlist.includes(i)?wishlist=wishlist.filter(x=>x!==i):wishlist.push(i);
+ renderProducts();
+}
+
+function addToCart(i){cart.push(products[i]);updateCart();}
+
+function updateCart(){
+ let total=0;
+ const box=document.getElementById('cartItems');
+ box.innerHTML='';
+ cart.forEach(p=>{
+   total+=p.price;
+   const d=document.createElement('div');
+   d.textContent=`${p.name} - $${p.price}`;
+   box.appendChild(d);
+ });
+ document.getElementById('total').textContent=total;
+ document.getElementById('cartCount').textContent=cart.length;
+}
+
+function toggleCart(){document.getElementById('cartPanel').classList.toggle('open');}
+function toggleTheme(){document.body.classList.toggle('light');}
+
+function checkout(){
+ alert('Demo Apple Pay / Google Pay checkout. Connect Stripe Payment Request API backend.');
+}
+
+function openLogin(){document.getElementById('loginModal').classList.add('open');}
+
+function login(){
+ user=document.getElementById('username').value;
+ document.getElementById('loginModal').classList.remove('open');
+ if(user==='admin') document.getElementById('adminModal').classList.add('open');
+}
+
+function addProduct(){
+ const name=document.getElementById('newName').value;
+ const price=parseFloat(document.getElementById('newPrice').value);
+ products.push({name,price,img:'https://images.unsplash.com/photo-1581578731548-c64695cc6952',reviews:[]});
+ renderProducts();
+}
+
+renderProducts();
+</script>
+</body>
+</html>
